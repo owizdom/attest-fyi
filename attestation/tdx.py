@@ -10,7 +10,9 @@ pending by the caller.
 TDX v4 quote layout:
   header        48 bytes  (version, att-key-type, tee-type, qe-vendor-id, ...)
   td report    584 bytes  starting at offset 48
-    ... MRTD at body+136, RTMR0..3 at body+328/376/424/472, REPORT_DATA at body+520
+    ... MRTD at body+136, MRCONFIGID/MROWNER/MROWNERCONFIG at body+184/232/280,
+    RTMR0..3 at body+328/376/424/472, REPORT_DATA at body+520
+  (absolute offsets: MRTD 184, RTMR0..3 376/424/472/520, REPORT_DATA 568)
 """
 
 INTEL_QE_VENDOR_ID = "939a7233f79c4ca9940a0db3957f0607"
@@ -27,10 +29,10 @@ def parse(hexstr):
         "tee_type": int.from_bytes(b[4:8], "little"),
         "qe_vendor_id": b[12:28].hex(),
         "mrtd": b[184:232].hex(),
-        "rtmr0": b[328:376].hex(),
-        "rtmr1": b[376:424].hex(),
-        "rtmr2": b[424:472].hex(),
-        "rtmr3": b[472:520].hex(),
+        "rtmr0": b[376:424].hex(),
+        "rtmr1": b[424:472].hex(),
+        "rtmr2": b[472:520].hex(),
+        "rtmr3": b[520:568].hex(),
         "report_data": b[568:632].hex(),
     }
 

@@ -7,7 +7,7 @@ import json
 import os
 import unittest
 
-from attestation import dcap, nvidia, eth_sig, reverify, signing
+from attestation import dcap, nvidia, eth_sig, reverify, signing, tdx
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EVID = os.path.join(ROOT, "results", "evidence")
@@ -57,6 +57,28 @@ class DcapTDX(unittest.TestCase):
     def test_chutes_fleet_roots(self):
         r = reverify.reverify_evidence(_ev("nanogpt"))
         self.assertTrue(r and r["root_trusted"], "nanogpt fleet root")
+
+
+class TdxQuoteLayout(unittest.TestCase):
+    def test_td_report_offsets(self):
+        # TDX v4 TD report body (starts at 48): TEE_TCB_SVN 16, MRSEAM 48,
+        # MRSIGNERSEAM 48, SEAMATTRIBUTES 8, TDATTRIBUTES 8, XFAM 8, MRTD 48,
+        # MRCONFIGID 48, MROWNER 48, MROWNERCONFIG 48, RTMR0..3 48 each,
+        # REPORTDATA 64. Fill each field with its own byte and read them back.
+        header = (4).to_bytes(2, "little") + (2).to_bytes(2, "little") \
+            + tdx.TEE_TYPE_TDX.to_bytes(4, "little") + bytes(4) \
+            + bytes.fromhex(tdx.INTEL_QE_VENDOR_ID) + bytes(20)
+        fields = [(16, 0x01), (48, 0x02), (48, 0x03), (8, 0x04), (8, 0x05), (8, 0x06),
+                  (48, 0x10), (48, 0x11), (48, 0x12), (48, 0x13),
+                  (48, 0x20), (48, 0x21), (48, 0x22), (48, 0x23), (64, 0x30)]
+        body = b"".join(bytes([v]) * n for n, v in fields)
+        q = tdx.parse((header + body).hex())
+        self.assertEqual(q["mrtd"], "10" * 48)
+        self.assertEqual(q["rtmr0"], "20" * 48)
+        self.assertEqual(q["rtmr1"], "21" * 48)
+        self.assertEqual(q["rtmr2"], "22" * 48)
+        self.assertEqual(q["rtmr3"], "23" * 48)
+        self.assertEqual(q["report_data"], "30" * 64)
 
 
 class NvidiaGPU(unittest.TestCase):
