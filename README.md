@@ -24,22 +24,25 @@ Nobody sells you that gap. attest.fyi measures it.
 ## What it does
 
 attest.fyi probes each confidential-inference endpoint, fingerprints the model actually answering,
-audits the attestation against that behaviour, and publishes a standing for every provider. EigenAI,
-Darkbloom, and the centralised "confidential AI" APIs all get the same treatment. Honest providers
+audits the attestation against that behaviour, and publishes a standing for every provider. Chutes,
+EigenAI, NanoGPT, NEAR AI, PPQ.AI, RedPill and Venice all get the same treatment. Honest providers
 score high. Silent model swaps get caught and named.
 
 The headline number is the **trust gap**: the share of providers whose served behaviour detectably
-disagrees with what they attest. Right now it sits around 41%.
+disagrees with what they attest. In the last audit, on 14 September 2026, it was 0%. Only 3 providers
+of the 7 could be compared with the real model, and none of the 3 disagreed. The model behind the
+other 4 of 7 could not be confirmed. 4 providers had a seal that verified, and no seal said which
+model was running.
 
 ## How it works
 
 Three checks, one verdict.
 
 **I. Fingerprint — which weights answered?**
-Challenge prompts engineered so that a swapped, distilled, or quantised engine gives itself away.
-We read log-probabilities, canary completions, the exact boundary at which a model declines a
-request, and the small arithmetic tells of reduced precision. Where conduct and claim disagree, the
-claim loses.
+Seeded challenge prompts, new every cycle. We ask them at temperature 0 and compare the answers with
+the real open weights and with a decoy model, by exact match and text similarity. This needs a
+claimed model that is open and small enough to run as a reference. Where conduct and claim disagree,
+the claim loses.
 
 **II. Audit — does the seal hold?**
 Verify the TDX / SGX / Secure-Enclave quote and image digest against the registry, then weigh it
@@ -47,8 +50,8 @@ against the observed behaviour. A valid quote wrapped around the wrong engine is
 and it is the one a casual buyer never sees.
 
 **III. Reproduce — don't trust us, re-run us.**
-The harness is open, the probe sets are pinned, and every raw transcript is published and
-content-hashed. Re-run it and you land on the same verdict. The scoring is deterministic. That is
+The harness is open, the probe sets are pinned, and every transcript is hashed, with the root hash
+of each run published. Re-run it and you land on the same verdict. The scoring is deterministic. That is
 the entire integrity guarantee, and for a benchmark it is enough.
 
 ## What we measure
@@ -99,7 +102,8 @@ first.
 
 ## Status
 
-Prototype. The numbers and providers in the UI are illustrative while the probe suite is built out.
+Prototype. The site shows the latest audit in `results/latest.json`. The last cycle ran on
+14 September 2026.
 
 ## This repo
 
